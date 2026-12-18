@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FSM Simulator - Teori Bahasa dan Otomata. Simulasi visual interaktif untuk DFA, NFA, dan ε-NFA." />
+  <title>FSM Simulator - Teori Bahasa dan Otomata</title>
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="9" cy="14" r="6" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="14" r="6" stroke="currentColor" stroke-width="2.2"/>
+            <circle cx="20" cy="14" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M15 14H17.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FSM Simulator - Teori Bahasa dan Otomata</h1>
+          <p class="header-subtitle">Simulasi Visual Interaktif DFA, NFA &amp; ε-NFA</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="machineTypeBadge" class="badge badge-neutral">Belum Dimuat</span>
+      </div>
+    </header>
+
+    <!-- Main Split Layout -->
+    <main class="split-layout">
+      <!-- Left Panel: Input Definisi Mesin & Kontrol Simulasi -->
+      <section class="left-panel" aria-label="Panel Kontrol dan Input">
+        <!-- Card 1: Definisi Mesin -->
+        <div class="card">
+          <div class="card-header">
+            <h2>1. Definisi Mesin (FSM)</h2>
+            <div class="tab-switcher" role="tablist">
+              <button id="tabBtnFsm" class="tab-btn active" type="button" role="tab" aria-selected="true">Format Formal</button>
+              <button id="tabBtnRegex" class="tab-btn" type="button" role="tab" aria-selected="false">Dari Regex</button>
+            </div>
+          </div>
+
+          <!-- Tab Formal FSM -->
+          <div id="tabPanelFsm" class="tab-panel active">
+            <p class="helper-text">
+              Masukkan definisi menggunakan bagian formal: <code>#states</code>, <code>#initial</code>, <code>#accepting</code>, <code>#alphabet</code>, dan <code>#transitions</code> (format: <code>stateA:simbol&gt;stateB,stateC</code>; gunakan <code>$</code> untuk ε).
+            </p>
+
+            <div class="btn-row">
+              <button id="generateDFA" class="btn btn-secondary btn-sm" type="button">Acak DFA</button>
+              <button id="generateNFA" class="btn btn-secondary btn-sm" type="button">Acak NFA</button>
+              <button id="generateENFA" class="btn btn-secondary btn-sm" type="button">Acak ε-NFA</button>
+            </div>
+
+            <div class="form-group">
+              <label for="fsmInput">Definisi Mesin:</label>
+              <textarea id="fsmInput" class="code-textarea" rows="11" spellcheck="false" placeholder="#states&#10;q0&#10;q1&#10;#initial&#10;q0&#10;#accepting&#10;q1&#10;#alphabet&#10;a&#10;b&#10;#transitions&#10;q0:a>q1"></textarea>
+            </div>
+          </div>
+
+          <!-- Tab Regex -->
+          <div id="tabPanelRegex" class="tab-panel">
+            <p class="helper-text">
+              Masukkan ekspresi reguler (simbol alfanumerik, <code>$</code> untuk string kosong, <code>+</code> untuk pilihan, <code>*</code> untuk Kleene star, dan tanda kurung <code>( )</code>).
+            </p>
+
+            <div class="btn-row">
+              <button id="generateRegex" class="btn btn-secondary btn-sm" type="button">Acak Regex</button>
+            </div>
+
+            <div class="form-group">
+              <label for="regexInput">Ekspresi Reguler:</label>
+              <input id="regexInput" class="code-input" type="text" spellcheck="false" placeholder="Contoh: (a+b)*abb" />
+            </div>
+
+            <div class="form-group">
+              <label for="automatonType">Tipe Otomata Hasil:</label>
+              <select id="automatonType" class="select-input">
+                <option value="DFA" selected>DFA (Deterministic)</option>
+                <option value="NFA">NFA (Non-deterministic)</option>
+                <option value="eNFA">ε-NFA (Epsilon-NFA)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="fsmError" class="alert alert-error hidden" role="alert"></div>
+
+          <button id="createAutomaton" class="btn btn-primary btn-block" type="button">
+            Bangun &amp; Visualisasikan Otomata
+          </button>
+        </div>
+
+        <!-- Card 2: Simulator Pengujian String -->
+        <div class="card">
+          <div class="card-header">
+            <h2>2. Simulator Pengujian String</h2>
+            <span id="simStatusBadge" class="status-badge status-idle">SIAP</span>
+          </div>
+
+          <p class="helper-text">
+            Masukkan string uji sesuai alfabet mesin, lalu jalankan simulasi langkah demi langkah atau sekaligus.
+          </p>
+
+          <div class="btn-row">
+            <button id="generateRandomString" class="btn btn-secondary btn-sm" type="button" disabled>String Acak</button>
+            <button id="generateAcceptableString" class="btn btn-secondary btn-sm" type="button" disabled>String Diterima</button>
+            <button id="generateUnacceptableString" class="btn btn-secondary btn-sm" type="button" disabled>String Ditolak</button>
+          </div>
+
+          <div class="form-group">
+            <label for="inputString">String Uji:</label>
+            <input id="inputString" class="code-input" type="text" spellcheck="false" placeholder="Masukkan string uji (kosong = ε)" disabled />
+          </div>
+
+          <div id="inputError" class="alert alert-error hidden" role="alert"></div>
+
+          <!-- Pita Simbol (Tape Visualization) -->
+          <div class="tape-wrapper">
+            <div class="tape-label">
+              <span>Pita Input (Karakter Aktif):</span>
+              <span id="stepCounter" class="step-counter">Langkah: 0 / 0</span>
+            </div>
+            <div id="inputTape" class="input-tape" aria-live="polite">
+              <span class="tape-empty">Belum ada simulasi berjalan</span>
+            </div>
+          </div>
+
+          <!-- Tombol Kontrol Simulasi -->
+          <div class="sim-controls-grid">
+            <button id="btnStartReset" class="btn btn-accent" type="button" disabled>
+              Start / Reset
+            </button>
+            <button id="btnStepBack" class="btn btn-secondary" type="button" disabled>
+              &#9664; Step Backward
+            </button>
+            <button id="btnStepForward" class="btn btn-primary" type="button" disabled>
+              Step Forward &#9654;
+            </button>
+            <button id="btnRunAll" class="btn btn-success" type="button" disabled>
+              Run All &#9193;
+            </button>
+          </div>
+
+          <!-- Info State Aktif -->
+          <div class="active-state-box">
+            <span class="active-state-label">State Aktif Saat Ini:</span>
+            <span id="activeStatesText" class="active-states-value">-</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Kanvas Diagram Interaktif -->
+      <section class="right-panel" aria-label="Kanvas Diagram Otomata">
+        <div class="card canvas-card">
+          <div class="canvas-toolbar">
+            <div class="canvas-title">
+              <h2>Diagram Transisi Otomata</h2>
+              <div id="resultBadgeContainer" class="result-badge-container"></div>
+            </div>
+            <div class="zoom-controls">
+              <button id="zoomOutBtn" class="btn btn-secondary btn-sm" type="button" title="Perkecil">−</button>
+              <span id="zoomLevelText" class="zoom-level">100%</span>
+              <button id="zoomInBtn" class="btn btn-secondary btn-sm" type="button" title="Perbesar">+</button>
+              <button id="zoomResetBtn" class="btn btn-secondary btn-sm" type="button" title="Reset Zoom">Reset</button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="diagram-legend">
+            <div class="legend-item">
+              <span class="legend-symbol legend-normal"></span>
+              <span>State Biasa</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-symbol legend-accepting"></span>
+              <span>State Akhir (Accepting)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-symbol legend-initial">→</span>
+              <span>State Awal</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-symbol legend-active"></span>
+              <span>State Aktif</span>
+            </div>
+          </div>
+
+          <!-- SVG Diagram Container -->
+          <div id="diagramViewport" class="diagram-viewport">
+            <div id="automatonGraph" class="automaton-graph">
+              <div class="empty-canvas">
+                <p>Klik <strong>Bangun &amp; Visualisasikan Otomata</strong> untuk menampilkan diagram transisi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p><strong>FSM Simulator - Teori Bahasa dan Otomata</strong> &bull; Didukung oleh mesin logika <a href="https://github.com/izuzak/noam" target="_blank" rel="noopener noreferrer">Noam</a> &amp; <a href="https://github.com/mdaines/viz.js" target="_blank" rel="noopener noreferrer">Viz.js</a></p>
+    </footer>
+  </div>
+
+  <script src="lib/viz.js"></script>
+  <script src="lib/noam.min.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
